@@ -1,0 +1,14 @@
+import { Router } from 'express'
+import { authenticate } from '../middlewares/authMiddleware.js'
+import { validate } from '../middlewares/validationMiddleware.js'
+import { createAssessmentSchema } from '../validators/assessmentValidators.js'
+import { getQuestions, createAssessment, getHistory, getDetail } from '../controllers/assessment.controller.js'
+
+const router = Router()
+router.get('/questions', getQuestions)
+router.use(authenticate)
+router.post('/', validate(createAssessmentSchema), createAssessment)
+router.get('/', getHistory)
+router.get('/:id', getDetail)
+
+export default router
