@@ -71,7 +71,8 @@ test('sends an encoded request and maps a verified phishing result', async () =>
   assert.equal(String(request.url), 'https://checkurl.phishtank.com/checkurl/')
   assert.equal(request.options.method, 'POST')
   assert.equal(request.options.headers['Content-Type'], 'application/x-www-form-urlencoded')
-  assert.equal(request.options.headers['User-Agent'], 'CyberSense/1.0 (URL Security Checker)')
+  // assert.equal(request.options.headers['User-Agent'], 'CyberSense/1.0 (URL Security Checker)')
+  assert.equal(request.options.headers['User-Agent'], 'phishtank/cybersense')
   assert.equal(body.get('url'), 'https://example.test/')
   assert.equal(body.get('format'), 'json')
   assert.equal(body.get('app_key'), 'test-app-key')
@@ -99,14 +100,35 @@ test('does not require an API key and does not label unlisted URLs safe', async 
   assert.equal(result.valid, null)
 })
 
-test('maps incomplete listed records to suspicious', async () => {
+test('maps verified but invalid reports to inconclusive', async () => {
   configureProvider(async () => providerResponse({
     meta: { status: 'success' },
-    results: { in_database: true, verified: 'y', valid: 'n' }
+    results: {
+      in_database: true,
+      verified: 'y',
+      valid: 'n'
+    }
   }))
 
   const result = await checkPhishTank('https://example.test/')
-  assert.equal(result.provider_status, 'SUSPICIOUS')
+
+  assert.equal(result.provider_status, 'INCONCLUSIVE')
+  assert.equal(result.detected, false)
+})
+
+test('maps unverified reports to pending review', async () => {
+  configureProvider(async () => providerResponse({
+    meta: { status: 'success' },
+    results: {
+      in_database: true,
+      verified: 'n',
+      valid: 'y'
+    }
+  }))
+
+  const result = await checkPhishTank('https://example.test/')
+
+  assert.equal(result.provider_status, 'PENDING_REVIEW')
   assert.equal(result.detected, false)
 })
 
