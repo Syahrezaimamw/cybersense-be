@@ -1,0 +1,30 @@
+BEGIN;
+
+ALTER TABLE users
+  ADD COLUMN IF NOT EXISTS email_verified BOOLEAN;
+ALTER TABLE users
+  ADD COLUMN IF NOT EXISTS email_verified_at TIMESTAMPTZ;
+
+UPDATE users
+SET email_verified = TRUE,
+    email_verified_at = COALESCE(email_verified_at, CURRENT_TIMESTAMP)
+WHERE email_verified IS NULL;
+
+ALTER TABLE users
+  ALTER COLUMN email_verified SET DEFAULT FALSE;
+ALTER TABLE users
+  ALTER COLUMN email_verified SET NOT NULL;
+
+CREATE TABLE IF NOT EXISTS email_verifications (
+  id UUID PRIMARY KEY,
+  user_id UUID NOT NULL UNIQUE REFERENCES users(id),
+  otp_hash TEXT NOT NULL,
+  expires_at TIMESTAMPTZ NOT NULL,
+  attempts INTEGER NOT NULL DEFAULT 0 CHECK (attempts >= 0),
+  last_sent_at TIMESTAMPTZ NOT NULL,
+  verified_at TIMESTAMPTZ NULL,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+COMMIT;

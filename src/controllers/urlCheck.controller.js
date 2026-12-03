@@ -3,8 +3,11 @@ import { successResponse } from '../utils/ApiResponse.js'
 
 export async function createCheck(req, res, next) {
   try {
-    const data = await urlCheckService.createUrlCheck(req.user.id, req.body.url, req.body.normalizedUrl)
-    return successResponse(res, 201, 'URL check created.', data)
+    const data = await urlCheckService.createUrlCheck(req.user.id, req.body.url)
+    const message = data.status === 'FAILED'
+      ? 'URL check was saved, but PhishTank could not complete the lookup.'
+      : 'URL check completed.'
+    return successResponse(res, 201, message, data)
   } catch (error) { return next(error) }
 }
 
