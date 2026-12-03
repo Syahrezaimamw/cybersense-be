@@ -11,6 +11,7 @@ import urlCheckRoutes from './routes/urlCheck.routes.js'
 import { errorMiddleware } from './middlewares/errorMiddleware.js'
 import { notFoundMiddleware } from './middlewares/notFoundMiddleware.js'
 
+
 const app = express()
 
 app.use(cors({
