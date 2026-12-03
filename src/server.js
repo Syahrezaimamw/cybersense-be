@@ -1,6 +1,5 @@
 
 import 'dotenv/config'
-
 import app from './app.js'
 import { connectDatabase, pool } from './config/database.js'
 import { validateEnv } from './config/env.js'

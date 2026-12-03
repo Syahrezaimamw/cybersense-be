@@ -22,7 +22,10 @@ secrets must not be committed.
 Email verification is optional until enabled. Set `RESEND_API_KEY` and
 `EMAIL_FROM` (a sender address verified with Resend) to send OTP emails.
 Without them, the backend still starts, but register/resend OTP requests return
-a clear configuration error.
+a clear configuration error. Completed assessment reports are also sent to the
+account email with a PDF attachment when Resend is configured. If report email
+delivery fails, the assessment is still saved and the API response reports the
+email status.
 
 Copy `.env.example` to `.env`, then replace `YOUR_DATABASE_PASSWORD` in
 `DATABASE_URL` with the Supabase database password. Keep `.env` private and do
@@ -53,6 +56,7 @@ regular Node.js start.
 - `POST /api/assessments` - submit an assessment
 - `GET /api/assessments` - assessment history
 - `GET /api/assessments/:id` - assessment detail
+- `GET /api/assessments/:id/pdf` - assessment report PDF for the owning user
 - `POST /api/url-checks` - create a URL check
 - `GET /api/url-checks` - URL check history
 - `GET /api/url-checks/:id` - URL check detail
