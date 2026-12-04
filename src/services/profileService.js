@@ -4,7 +4,7 @@ import bcrypt from 'bcryptjs'
 
 export async function getProfile(userId) {
   const result = await pool.query(
-    'SELECT id, name, email, created_at, updated_at FROM users WHERE id = $1',
+    'SELECT id, name, email, role, created_at, updated_at FROM users WHERE id = $1',
     [userId]
   )
   if (!result.rowCount) throw new ApiError(404, 'User not found.')
@@ -15,7 +15,7 @@ export async function updateProfile(userId, name) {
   const result = await pool.query(
     `UPDATE users SET name = $1, updated_at = CURRENT_TIMESTAMP
      WHERE id = $2
-     RETURNING id, name, email, created_at, updated_at`,
+     RETURNING id, name, email, role, created_at, updated_at`,
     [name, userId]
   )
   if (!result.rowCount) throw new ApiError(404, 'User not found.')

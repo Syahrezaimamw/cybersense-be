@@ -6,14 +6,14 @@ import { successResponse } from '../utils/ApiResponse.js'
 
 export async function getQuestions(req, res, next) {
   try {
-    const data = await assessmentService.getQuestions()
+    const data = await assessmentService.getQuestions(req.user.id)
     return successResponse(res, 200, 'Assessment questions retrieved.', data)
   } catch (error) { return next(error) }
 }
 
 export async function createAssessment(req, res, next) {
   try {
-    const data = await assessmentService.createAssessment(req.user.id, req.body.answers)
+    const data = await assessmentService.createAssessment(req.user.id, req.body.attemptId, req.body.answers)
     let emailSent = true
     try {
       const [assessment, user] = await Promise.all([

@@ -40,14 +40,23 @@ export async function seedAdmins() {
         )
       }
 
+      await pool.query(
+        `UPDATE "users"
+         SET email_verified = TRUE,
+             email_verified_at = COALESCE(email_verified_at, CURRENT_TIMESTAMP),
+             updated_at = CURRENT_TIMESTAMP
+         WHERE id = $1 AND email_verified = FALSE`,
+        [existing.rows[0].id]
+      )
       continue
     }
 
     const hashedPassword = await bcrypt.hash(admin.password, 12)
 
     await pool.query(
-      `INSERT INTO "users" (name, email, password_hash, role)
-       VALUES ($1, $2, $3, $4)`,
+      `INSERT INTO "users"
+         (name, email, password_hash, role, email_verified, email_verified_at)
+       VALUES ($1, $2, $3, $4, TRUE, CURRENT_TIMESTAMP)`,
       [admin.name, email, hashedPassword, 'admin']
     )
 

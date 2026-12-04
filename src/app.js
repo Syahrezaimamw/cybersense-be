@@ -8,6 +8,7 @@ import authRoutes from './routes/auth.routes.js'
 import profileRoutes from './routes/profile.routes.js'
 import assessmentRoutes from './routes/assessment.routes.js'
 import urlCheckRoutes from './routes/urlCheck.routes.js'
+import adminRoutes from './routes/admin.routes.js'
 import { errorMiddleware } from './middlewares/errorMiddleware.js'
 import { notFoundMiddleware } from './middlewares/notFoundMiddleware.js'
 
@@ -36,6 +37,7 @@ app.use('/api/auth', authRoutes)
 app.use('/api/users', profileRoutes)
 app.use('/api/assessments', assessmentRoutes)
 app.use('/api/url-checks', urlCheckRoutes)
+app.use('/api/admin', adminRoutes)
 app.use(notFoundMiddleware)
 app.use(errorMiddleware)
 

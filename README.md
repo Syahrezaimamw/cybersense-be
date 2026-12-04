@@ -60,6 +60,21 @@ regular Node.js start.
 - `POST /api/url-checks` - create a URL check
 - `GET /api/url-checks` - URL check history
 - `GET /api/url-checks/:id` - URL check detail
+- `GET /api/admin/overview` - admin dashboard metrics
+- `GET /api/admin/users` - registered user list
+- `GET /api/admin/users/:id/assessments` - a user's assessment history
+- `GET`, `POST /api/admin/questions` - list and create assessment questions
+- `PATCH`, `DELETE /api/admin/questions/:id` - update or delete a question
+- `GET`, `POST /api/admin/recommendations` - list and create recommendations
+- `PATCH`, `DELETE /api/admin/recommendations/:id` - update or delete a recommendation
+- `GET /api/admin/audit-logs` - administrator activity history
+
+Every `/api/admin/*` endpoint requires a valid access token for a user whose
+current database role is `admin`. Apply
+`migrations/003_admin_audit_log.sql` in the Supabase SQL Editor to enable the
+audit history before using the admin pages. Admin seed accounts are marked as
+email-verified when created (or when an existing seeded admin starts the
+backend); normal users are not promoted or altered.
 
 URL checks are submitted to PhishTank by the backend. Apply
 `migrations/002_url_check_phishtank.sql` manually in Supabase SQL Editor before

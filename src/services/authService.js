@@ -6,7 +6,13 @@ import { sendVerificationEmail } from './emailService.js'
 import { ApiError } from '../utils/ApiError.js'
 
 function publicUser(row) {
-  return { id: row.id, name: row.name, email: row.email, created_at: row.created_at }
+  return {
+    id: row.id,
+    name: row.name,
+    email: row.email,
+    role: row.role || 'user',
+    created_at: row.created_at
+  }
 }
 
 function signAccessToken(user) {
@@ -57,7 +63,7 @@ export async function register({ name, email, password }) {
 
 export async function login({ email, password }) {
   const result = await pool.query(
-    'SELECT id, name, email, password_hash, created_at, email_verified FROM users WHERE email = $1',
+    'SELECT id, name, email, password_hash, created_at, email_verified, role FROM users WHERE email = $1',
     [email.trim().toLowerCase()]
   )
   if (!result.rowCount) throw new ApiError(401, 'Invalid email or password.')
@@ -200,7 +206,7 @@ export async function refresh(refreshToken) {
   if (payload.type !== 'refresh') throw new ApiError(401, 'Invalid refresh token.')
 
   const result = await pool.query(
-    'SELECT id, name, email, created_at FROM users WHERE id = $1',
+    'SELECT id, name, email, created_at, role FROM users WHERE id = $1',
     [payload.sub]
   )
   if (!result.rowCount) throw new ApiError(401, 'Invalid refresh token.')

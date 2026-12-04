@@ -50,7 +50,8 @@ export function createAssessmentPdf({ assessment, user }) {
     for (const category of categories.values()) {
       document.moveDown(0.35)
       document.fontSize(11).fillColor('#0f172a')
-      document.text(`${category.name}: ${((category.score / category.maximum) * 100).toFixed(1)}%`)
+      const pct = category.maximum ? (category.score / category.maximum) * 100 : 0
+      document.text(`${category.name}: ${pct.toFixed(1)}%`)
     }
 
     document.moveDown()
